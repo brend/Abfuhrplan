@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abfuhrkalender 2026 · Neunkirchen (Saar)</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f6f7f2; color: #1c3028; font: 1rem/1.5 system-ui, sans-serif }
+    main { max-width: 46rem; margin: 3rem auto; padding: 0 1.2rem }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: .3rem 0 2rem }
+    form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem }
+    label { display: grid; gap: .3rem; max-width: 100% }
+    input, button { max-width: 100%; padding: .65rem; font: inherit; border: 1px solid #718478; border-radius: .3rem }
+    button { background: #20563f; color: white; cursor: pointer }
+    table { width: 100%; border-collapse: collapse }
+    th, td { padding: .5rem; text-align: left; border-bottom: 1px solid #ccd6cf }
+    a { color: #20563f }
+  </style>
+  <script defer src="./kalender.js"></script>
+</head>
+<body>
+  <main>
+    <p>Neunkirchen (Saar)</p>
+    <h1>Abfuhrkalender 2026</h1>
+    <p>Diese Terminauskunft wird privat betrieben. Die Daten stammen aus dem <a href="https://www.neunkirchen.de/fileadmin/user_upload/neunkirchen/37_Dateien-Hochladen/37_PDF-Flyer-Hochladen/Abfuhr-Kalender_2026_A4.pdf">Abfuhrkalender 2026 der Kreisstadt Neunkirchen (PDF)</a>.</p>
+    <form method="get">
+      <label>Straße oder Abschnitt<input name="strasse" list="strassen" required></label>
+      <datalist id="strassen"></datalist>
+      <label>Termine ab<input name="ab" type="date" min="2026-01-01" max="2026-12-31" required></label>
+      <button disabled>Termine anzeigen</button>
+    </form>
+    <noscript>Für die Straßensuche bitte JavaScript einschalten.</noscript>
+    <section id="ergebnis" aria-live="polite"></section>
+  </main>
+</body>
+</html>

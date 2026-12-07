@@ -1,0 +1,56 @@
+name: Abfuhrkalender auf GitHub Pages veröffentlichen
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Website mit Kalenderdaten erstellen
+        env:
+          CALENDAR_URL: https://www.neunkirchen.de/fileadmin/user_upload/neunkirchen/37_Dateien-Hochladen/37_PDF-Flyer-Hochladen/Abfuhr-Kalender_2026_A4.pdf
+        run: |
+          curl --fail --location --retry 3 "$CALENDAR_URL" --output "$RUNNER_TEMP/kalender.pdf"
+          mkdir -p _site/data
+          swift scripts/extract-2026.swift "$RUNNER_TEMP/kalender.pdf" _site/data
+          cp index.html kalender.js _site/
+
+      - name: Ergebnis mit den geprüften Kalenderdaten für 2026 abgleichen
+        working-directory: _site/data
+        run: |
+          shasum -a 256 --check <<'SUMS'
+          1729dd15ce5c4d8d9b93efd1a175ed80fabbea08309ddf9044804f51e3dabe33  strassen.json
+          95fa18f0c57f5c1a9d842c27a01ff1774c8dc0a4d5a1813303f5b5ecce95f764  touren.json
+          SUMS
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Website veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
